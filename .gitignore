@@ -1,0 +1,12 @@
+## .NET gitignore
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+*.pidb
+*.sln.cache
+.idea/
+*.swp
+*.DS_Store
