@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewBag.Title != null ? ViewBag.Title + " – " : "")Vesus – Chess Events Platform</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container nav-inner">
+        <a href="/" class="logo">
+            <span class="logo-icon">♟</span>
+            <span class="logo-text">vesus<span class="logo-dot">.org</span></span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="/Tournaments" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Tournaments" ? "active" : "")">Events</a></li>
+            <li><a href="/Players" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Players" ? "active" : "")">Players</a></li>
+            <li><a href="#" class="nav-cta">Organize</a></li>
+        </ul>
+    </div>
+</nav>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        <span>✓</span> @TempData["Success"]
+        <button onclick="this.parentElement.remove()">×</button>
+    </div>
+}
+
+<main>
+    @RenderBody()
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div class="footer-brand">
+            <span class="logo-icon">♟</span>
+            <span class="logo-text">vesus<span class="logo-dot">.org</span></span>
+            <p>Chess events powered by cutting-edge technology.</p>
+        </div>
+        <div class="footer-links">
+            <div>
+                <h4>Platform</h4>
+                <a href="/Tournaments">Events</a>
+                <a href="/Players">Players</a>
+                <a href="#">Organize a Tournament</a>
+            </div>
+            <div>
+                <h4>Support</h4>
+                <a href="#">Documentation</a>
+                <a href="#">Contact</a>
+                <a href="#">FIDE</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© @DateTime.Now.Year Vesus.org — Free chess tournament management</p>
+    </div>
+</footer>
+
+<script src="~/js/site.js"></script>
+</body>
+</html>

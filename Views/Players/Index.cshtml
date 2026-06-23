@@ -1,0 +1,48 @@
+@model List<Vesus.Models.Player>
+@{
+    ViewBag.Title = "Players";
+}
+
+<section class="page-header">
+    <div class="container">
+        <h1>Players</h1>
+        <p>Browse players registered on Vesus.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <form method="get" class="search-bar">
+            <input type="text" name="q" value="@ViewBag.Query" placeholder="Search by name or FIDE ID…" class="search-input" />
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+
+        <table class="data-table" style="margin-top:2rem">
+            <thead>
+                <tr><th>#</th><th>Title</th><th>Name</th><th>FIDE Rating</th><th>FIDE ID</th><th>Country</th><th>Club</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var (p, i) in Model.Select((p, i) => (p, i + 1)))
+                {
+                    <tr>
+                        <td>@i</td>
+                        <td><span class="title-badge">@p.Title</span></td>
+                        <td><strong>@p.FullName</strong></td>
+                        <td><strong>@p.FideRating</strong></td>
+                        <td class="mono">@p.FideId</td>
+                        <td>@GetFlag(p.CountryCode) @p.Country</td>
+                        <td>@(p.Club ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@functions {
+    static string GetFlag(string code) => code switch
+    {
+        "IT" => "🇮🇹", "US" => "🇺🇸", "NO" => "🇳🇴", "IN" => "🇮🇳",
+        "CN" => "🇨🇳", "BR" => "🇧🇷", "IR" => "🇮🇷", _ => "🏳"
+    };
+}

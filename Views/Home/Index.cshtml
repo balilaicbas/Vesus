@@ -1,0 +1,105 @@
+@{
+    ViewBag.Title = "Home";
+    var upcoming = ViewBag.UpcomingTournaments as List<Vesus.Models.Tournament> ?? new();
+}
+
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container hero-content">
+        <h1>Chess Events<br><span class="hero-accent">Powered by Technology</span></h1>
+        <p class="hero-sub">Discover tournaments, register online, follow live pairings and results. 100% free for organizers and players.</p>
+        <div class="hero-actions">
+            <a href="/Tournaments" class="btn btn-primary">Browse Events</a>
+            <a href="/Tournaments?status=Open" class="btn btn-outline">Open Registrations</a>
+        </div>
+        <div class="hero-stats">
+            <div><strong>@ViewBag.TotalTournaments</strong><span>Tournaments</span></div>
+            <div><strong>@ViewBag.TotalPlayers</strong><span>Players</span></div>
+            <div><strong>15+</strong><span>Rating Lists</span></div>
+            <div><strong>FIDE</strong><span>Compliant</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Upcoming Events</h2>
+            <a href="/Tournaments" class="view-all">View all →</a>
+        </div>
+        <div class="events-grid">
+            @foreach (var t in upcoming)
+            {
+                <a href="/Tournaments/Details/@t.Id" class="event-card">
+                    <div class="event-card-top">
+                        <span class="flag">@GetFlag(t.CountryCode)</span>
+                        <span class="badge badge-@t.Status.ToString().ToLower()">@t.Status</span>
+                    </div>
+                    <h3>@t.Name</h3>
+                    <p class="event-meta">
+                        <span>📍 @t.City, @t.Country</span>
+                        <span>📅 @t.StartDate.ToString("d MMM") – @t.EndDate.ToString("d MMM yyyy")</span>
+                    </p>
+                    <div class="event-tags">
+                        <span class="tag">@t.TimeControl</span>
+                        <span class="tag">@t.Format</span>
+                        <span class="tag">@t.Rounds rounds</span>
+                        @if (t.FideRated) { <span class="tag tag-fide">FIDE Rated</span> }
+                    </div>
+                    <div class="event-footer">
+                        <div class="players-bar">
+                            <div class="players-fill" style="width:@(t.MaxPlayers > 0 ? t.RegisteredPlayers * 100 / t.MaxPlayers : 0)%"></div>
+                        </div>
+                        <span class="players-count">@t.RegisteredPlayers / @t.MaxPlayers players</span>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="container">
+        <h2 class="text-center">Everything you need to run a tournament</h2>
+        <div class="features-grid">
+            <div class="feature">
+                <div class="feature-icon">♟</div>
+                <h3>FIDE Compliant</h3>
+                <p>50+ tie-break options, Swiss Dutch pairings powered by Gacrux, built by a FIDE Technical Commission member.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🌐</div>
+                <h3>15+ Rating Lists</h3>
+                <p>Integration with FIDE and national federation rating lists from over 15 countries worldwide.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📱</div>
+                <h3>Any Device</h3>
+                <p>Works on smartphones, tablets, laptops and even Smart TVs — no installation required.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Real-time Results</h3>
+                <p>Live pairings, results and standings automatically published as the tournament progresses.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📤</div>
+                <h3>Export Anywhere</h3>
+                <p>Export to TRF16, TRF26, JSON, TXT or generate a full static HTML website with one click.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🆓</div>
+                <h3>Completely Free</h3>
+                <p>No feature limits, no advertisements, no tracking. Free for organizers, free for players. Forever.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@functions {
+    static string GetFlag(string code) => code switch
+    {
+        "IT" => "🇮🇹", "US" => "🇺🇸", "NO" => "🇳🇴", "IN" => "🇮🇳",
+        "CN" => "🇨🇳", "BR" => "🇧🇷", "IR" => "🇮🇷", _ => "🏳"
+    };
+}

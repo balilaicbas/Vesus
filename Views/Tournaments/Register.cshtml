@@ -1,0 +1,79 @@
+@model Vesus.Models.Registration
+@{
+    ViewBag.Title = "Register";
+    var t = ViewBag.Tournament as Vesus.Models.Tournament;
+}
+
+<section class="page-header">
+    <div class="container">
+        <a href="/Tournaments/Details/@t?.Id" class="back-link">← @t?.Name</a>
+        <h1>Register for the Tournament</h1>
+        <p>@t?.Name · @t?.City, @t?.Country</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container form-container">
+        <form method="post" class="reg-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="TournamentId" />
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="FirstName">First Name *</label>
+                    <input asp-for="FirstName" class="form-input" required placeholder="Mario" />
+                    <span asp-validation-for="FirstName" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="LastName">Last Name *</label>
+                    <input asp-for="LastName" class="form-input" required placeholder="Rossi" />
+                    <span asp-validation-for="LastName" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email">Email *</label>
+                <input asp-for="Email" type="email" class="form-input" required placeholder="mario@email.com" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="FideId">FIDE ID (optional)</label>
+                    <input asp-for="FideId" class="form-input" placeholder="e.g. 801321" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="Club">Chess Club (optional)</label>
+                    <input asp-for="Club" class="form-input" placeholder="e.g. Scacchi Milano" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Country">Country *</label>
+                <select asp-for="Country" class="form-input" required>
+                    <option value="">Select country…</option>
+                    <option value="IT">Italy</option>
+                    <option value="US">United States</option>
+                    <option value="NO">Norway</option>
+                    <option value="IN">India</option>
+                    <option value="CN">China</option>
+                    <option value="BR">Brazil</option>
+                    <option value="FR">France</option>
+                    <option value="DE">Germany</option>
+                    <option value="ES">Spain</option>
+                    <option value="GB">United Kingdom</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            @if (t?.EntryFee > 0)
+            {
+                <div class="fee-notice">
+                    <span>ℹ</span> Entry fee: <strong>€@t.EntryFee</strong> — Payment instructions will be sent by email.
+                </div>
+            }
+
+            <button type="submit" class="btn btn-primary btn-lg">Confirm Registration</button>
+        </form>
+    </div>
+</section>

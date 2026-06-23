@@ -1,0 +1,195 @@
+@model Vesus.Models.Tournament
+@{
+    ViewBag.Title = Model.Name;
+    var tab = ViewBag.Tab as string ?? "info";
+}
+
+<section class="page-header tournament-header">
+    <div class="container">
+        <div class="tournament-header-top">
+            <a href="/Tournaments" class="back-link">← Events</a>
+            <span class="badge badge-@Model.Status.ToString().ToLower()">@Model.Status</span>
+        </div>
+        <h1>@Model.Name</h1>
+        <div class="tournament-header-meta">
+            <span>@GetFlag(Model.CountryCode) @Model.City, @Model.Country</span>
+            <span>📅 @Model.StartDate.ToString("d MMM") – @Model.EndDate.ToString("d MMM yyyy")</span>
+            <span>🏛 @Model.Venue</span>
+        </div>
+        <div class="event-tags" style="margin-top:1rem">
+            <span class="tag">@Model.TimeControl</span>
+            <span class="tag">@Model.Format</span>
+            <span class="tag">@Model.Rounds rounds</span>
+            @if (Model.FideRated) { <span class="tag tag-fide">FIDE Rated</span> }
+            @if (Model.EntryFee == 0) { <span class="tag tag-free">Free entry</span> }
+            else { <span class="tag">Entry fee: €@Model.EntryFee</span> }
+        </div>
+        @if (Model.Status == Vesus.Models.TournamentStatus.Open)
+        {
+            <a href="/Tournaments/Register/@Model.Id" class="btn btn-primary" style="margin-top:1.5rem">Register Now →</a>
+        }
+    </div>
+</section>
+
+<div class="container">
+    <nav class="tab-nav">
+        <a href="?tab=info" class="tab-link @(tab=="info"?"active":"")">Info</a>
+        <a href="?tab=players" class="tab-link @(tab=="players"?"active":"")">Players (@Model.RegisteredPlayers)</a>
+        @if (Model.Rounds_.Any())
+        {
+            <a href="?tab=pairings" class="tab-link @(tab=="pairings"?"active":"")">Pairings</a>
+            <a href="?tab=standings" class="tab-link @(tab=="standings"?"active":"")">Standings</a>
+        }
+    </nav>
+
+    @if (tab == "info")
+    {
+        <div class="tab-content">
+            <div class="info-grid">
+                <div class="info-main">
+                    <h2>About this tournament</h2>
+                    <p>@Model.Description</p>
+                    <div class="info-details">
+                        <div class="info-row"><span>Organizer</span><strong>@Model.OrganizerName</strong></div>
+                        <div class="info-row"><span>Venue</span><strong>@Model.Venue</strong></div>
+                        <div class="info-row"><span>Format</span><strong>@Model.Format (@Model.Rounds rounds)</strong></div>
+                        <div class="info-row"><span>Time Control</span><strong>@Model.TimeControl</strong></div>
+                        <div class="info-row"><span>FIDE Rated</span><strong>@(Model.FideRated ? "Yes" : "No")</strong></div>
+                        <div class="info-row"><span>Entry Fee</span><strong>@(Model.EntryFee == 0 ? "Free" : "€" + Model.EntryFee)</strong></div>
+                        <div class="info-row"><span>Max Players</span><strong>@Model.MaxPlayers</strong></div>
+                    </div>
+                </div>
+                <div class="info-side">
+                    <div class="registration-box">
+                        <h3>Registration</h3>
+                        <div class="players-bar" style="margin:1rem 0">
+                            <div class="players-fill" style="width:@(Model.MaxPlayers > 0 ? Model.RegisteredPlayers * 100 / Model.MaxPlayers : 0)%"></div>
+                        </div>
+                        <p>@Model.RegisteredPlayers of @Model.MaxPlayers spots filled</p>
+                        @if (Model.Status == Vesus.Models.TournamentStatus.Open)
+                        {
+                            <a href="/Tournaments/Register/@Model.Id" class="btn btn-primary" style="width:100%;margin-top:1rem">Register Now</a>
+                        }
+                        else if (Model.Status == Vesus.Models.TournamentStatus.Upcoming)
+                        {
+                            <p class="registration-closed">Registration not yet open</p>
+                        }
+                        else
+                        {
+                            <p class="registration-closed">Registration closed</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (tab == "players")
+    {
+        <div class="tab-content">
+            <h2>Registered Players</h2>
+            @if (!Model.Players.Any())
+            {
+                <div class="empty-state"><span>♟</span><h3>No players registered yet</h3></div>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr><th>#</th><th>Title</th><th>Name</th><th>FIDE Rating</th><th>FIDE ID</th><th>Country</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (p, i) in Model.Players.Select((p, i) => (p, i + 1)))
+                        {
+                            <tr>
+                                <td>@i</td>
+                                <td><span class="title-badge">@p.Title</span></td>
+                                <td><strong>@p.FullName</strong></td>
+                                <td>@p.FideRating</td>
+                                <td class="mono">@p.FideId</td>
+                                <td>@GetFlag(p.CountryCode) @p.Country</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+
+    @if (tab == "pairings")
+    {
+        <div class="tab-content">
+            <h2>Pairings</h2>
+            @foreach (var round in Model.Rounds_)
+            {
+                <div class="round-block">
+                    <div class="round-header">
+                        <h3>Round @round.Number</h3>
+                        @if (round.Date.HasValue) { <span>@round.Date.Value.ToString("d MMM yyyy")</span> }
+                        <span class="badge @(round.IsComplete ? "badge-finished" : "badge-ongoing")">@(round.IsComplete ? "Complete" : "In progress")</span>
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>Board</th><th>White</th><th class="result-col">Result</th><th>Black</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in round.Pairings)
+                            {
+                                <tr>
+                                    <td>@p.Board</td>
+                                    <td><span class="title-badge">@p.White.Title</span> @p.White.FullName <small>(@p.White.FideRating)</small></td>
+                                    <td class="result-col"><span class="result-badge">@p.Result</span></td>
+                                    <td><span class="title-badge">@p.Black.Title</span> @p.Black.FullName <small>(@p.Black.FideRating)</small></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+
+    @if (tab == "standings")
+    {
+        <div class="tab-content">
+            <h2>Standings</h2>
+            @if (!Model.Standings.Any())
+            {
+                <div class="empty-state"><span>♟</span><h3>No standings available yet</h3></div>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Rank</th><th>Title</th><th>Name</th><th>Country</th><th>Pts</th><th>Buch</th><th>Buch-1</th><th>SB</th><th>W</th><th>D</th><th>L</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Standings.OrderBy(x => x.Rank))
+                        {
+                            <tr class="@(s.Rank <= 3 ? "top-" + s.Rank : "")">
+                                <td><strong>@s.Rank</strong></td>
+                                <td><span class="title-badge">@s.Player.Title</span></td>
+                                <td><strong>@s.Player.FullName</strong></td>
+                                <td>@GetFlag(s.Player.CountryCode)</td>
+                                <td><strong>@s.Points</strong></td>
+                                <td>@s.Buchholz</td>
+                                <td>@s.BuchholzCut1</td>
+                                <td>@s.SonnenbornBerger</td>
+                                <td>@s.Wins</td>
+                                <td>@s.Draws</td>
+                                <td>@s.Losses</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+</div>
+<br/>
+
+@functions {
+    static string GetFlag(string code) => code switch
+    {
+        "IT" => "🇮🇹", "US" => "🇺🇸", "NO" => "🇳🇴", "IN" => "🇮🇳",
+        "CN" => "🇨🇳", "BR" => "🇧🇷", "IR" => "🇮🇷", _ => "🏳"
+    };
+}
